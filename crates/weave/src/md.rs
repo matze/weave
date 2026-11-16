@@ -6,9 +6,9 @@ use std::hash::{Hash, Hasher};
 use std::sync::LazyLock;
 
 use maud::{Markup, PreEscaped, html};
+use merman::model::runtime::RuntimePolicy;
 use merman::render::{RenderOutput, RenderRequest, Renderer, SvgRequest};
-use merman::runtime::RuntimePolicy;
-use merman::{Engine, MermaidConfig, OperationControl};
+use merman::{MermaidEngine, OperationControl, SourcePresentationConfig};
 use parking_lot::Mutex;
 use pulldown_cmark::{BlockQuoteKind, CodeBlockKind, Event, Options, Parser, Tag as CmarkTag};
 use ratex_layout::layout_options::LayoutOptions;
@@ -764,7 +764,7 @@ impl MermaidTheme {
     /// `.md` body (IBM Plex Sans, 15px) so diagram text is optically the same size
     /// as the prose; merman re-measures boxes for the family, so labels still fit.
     /// Box padding/sizing is trimmed from merman's roomy defaults.
-    fn config(self) -> MermaidConfig {
+    fn config(self) -> SourcePresentationConfig {
         let p = self.palette();
 
         let mut variables = serde_json::Map::new();
@@ -814,7 +814,7 @@ impl MermaidTheme {
         set("fontFamily", "\"IBM Plex Sans\", system-ui, sans-serif");
         set("fontSize", "15px");
 
-        MermaidConfig::from_value(serde_json::json!({
+        SourcePresentationConfig::from_value(serde_json::json!({
             "theme": p.base,
             // Mermaid 12 defaults diagrams to the `neo` look: shadowed, rounded nodes and banded
             // sequence actors. weave's flat surfaces and the sizing below are tuned for the
@@ -834,7 +834,7 @@ impl MermaidTheme {
 fn render_mermaid_svg(source: &str, theme: MermaidTheme, key: u64) -> Option<String> {
     let diagram_id = format!("mermaid-{key:x}-{}", theme.id_suffix());
 
-    let engine = Engine::new().with_site_config(theme.config());
+    let engine = MermaidEngine::new().with_site_config(theme.config());
     // merman's deterministic default pins the operation clock and local day to the Unix epoch, so
     // date-aware diagrams (a Gantt `today` marker) would render 1970. Prefer the ambient system
     // adapters, matching a browser-rendered diagram, and fall back to the deterministic policy when
@@ -851,7 +851,7 @@ fn render_mermaid_svg(source: &str, theme: MermaidTheme, key: u64) -> Option<Str
     request.options.diagram_id = Some(diagram_id);
 
     let output = Renderer::new()
-        .with_engine(engine)
+        .with_presentation_engine(engine)
         .render(RenderRequest::svg(source, OperationControl::new(), request))
         .ok()?;
 
