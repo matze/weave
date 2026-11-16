@@ -449,14 +449,14 @@ fn parse_date_string(s: &str) -> Option<jiff::Timestamp> {
 
     // Try as civil datetime "YYYY-MM-DD HH:MM:SS" or "YYYY-MM-DDTHH:MM:SS"
     if let Ok(dt) = s.parse::<jiff::civil::DateTime>()
-        && let Ok(ts) = dt.to_zoned(jiff::tz::TimeZone::UTC)
+        && let Ok(ts) = dt.to_zoned_datetime(jiff::tz::TimeZone::UTC)
     {
         return Some(ts.timestamp());
     }
 
     // Try as civil date "YYYY-MM-DD"
     if let Ok(d) = s.parse::<jiff::civil::Date>()
-        && let Ok(ts) = d.to_zoned(jiff::tz::TimeZone::UTC)
+        && let Ok(ts) = d.to_zoned_datetime(jiff::tz::TimeZone::UTC)
     {
         return Some(ts.timestamp());
     }

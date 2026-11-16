@@ -5,7 +5,7 @@ edition = "2024"
 license = "MIT"
 
 [dependencies]
-jiff = "0.2"
+jiff = "1.0"
 nucleo = { version = "0.5", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_yaml = "0.9"
