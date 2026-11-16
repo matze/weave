@@ -3580,7 +3580,6 @@ dependencies = [
  "axum-extra",
  "cookie",
  "futures-concurrency",
- "jiff 1.0.0",
  "jsonwebtoken",
  "maud",
  "merman",

@@ -16,7 +16,7 @@ opinionated. It features
 
 ## Building from source
 
-You need a Rust toolchain (1.93+).
+You need a Rust toolchain (1.100+).
 
 ```bash
 git clone https://github.com/matze/weave.git

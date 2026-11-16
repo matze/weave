@@ -1,5 +1,3 @@
-use std::convert::Infallible;
-
 use axum::extract::{FromRef, FromRequestParts};
 use axum::http::request::Parts;
 use axum_extra::extract::SignedCookieJar;
@@ -24,7 +22,7 @@ where
     Issuer: FromRef<S>,
     LoginDisabled: FromRef<S>,
 {
-    type Rejection = Infallible;
+    type Rejection = !;
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         if LoginDisabled::from_ref(state).0 {

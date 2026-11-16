@@ -33,10 +33,7 @@ impl Notebook {
         let mut tags: HashMap<String, Vec<String>> = HashMap::new();
 
         for abs_path in md_files {
-            let rel_path = abs_path
-                .strip_prefix(&root)
-                .unwrap_or(&abs_path)
-                .to_path_buf();
+            let rel_path = abs_path.trim_prefix(&root).to_path_buf();
 
             let note = load_single_note(abs_path, rel_path)?;
             let idx = notes.len();
@@ -67,10 +64,7 @@ impl Notebook {
         if let Some(&idx) = self.stems.get(stem) {
             // Re-read existing note
             let abs_path = self.notes[idx].abs_path().to_path_buf();
-            let rel_path = abs_path
-                .strip_prefix(&self.root)
-                .unwrap_or(&abs_path)
-                .to_path_buf();
+            let rel_path = abs_path.trim_prefix(&self.root).to_path_buf();
 
             let new_note = load_single_note(abs_path, rel_path)?;
 
@@ -112,10 +106,7 @@ impl Notebook {
                     .map(|s| s.to_string_lossy().into_owned())
                     .unwrap_or_default();
                 if file_stem == stem {
-                    let rel_path = abs_path
-                        .strip_prefix(&self.root)
-                        .unwrap_or(&abs_path)
-                        .to_path_buf();
+                    let rel_path = abs_path.trim_prefix(&self.root).to_path_buf();
 
                     let note = load_single_note(abs_path, rel_path)?;
                     let idx = self.notes.len();

@@ -278,7 +278,7 @@ fn extract_inline_tags(content: &str) -> Vec<String> {
     for line in content.lines() {
         let trimmed = line.trim_start();
         if trimmed.starts_with("```") {
-            in_code_block = !in_code_block;
+            in_code_block.toggle();
             continue;
         }
         if in_code_block {
@@ -396,7 +396,7 @@ fn extract_wiki_link_stems(body: &str) -> Vec<String> {
 
     for line in body.lines() {
         if line.trim_start().starts_with("```") {
-            in_code_block = !in_code_block;
+            in_code_block.toggle();
             continue;
         }
         if in_code_block {

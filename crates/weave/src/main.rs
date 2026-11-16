@@ -6,7 +6,6 @@ mod pages;
 mod partials;
 mod zk;
 
-use std::convert::Infallible;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc};
@@ -228,7 +227,7 @@ async fn watch(notebook: Notebook, events_tx: EventSender) -> Result<()> {
 
 async fn events(
     State(tx): State<EventSender>,
-) -> Sse<impl tokio_stream::Stream<Item = Result<Event, Infallible>>> {
+) -> Sse<impl tokio_stream::Stream<Item = Result<Event, !>>> {
     let stream = BroadcastStream::new(tx.subscribe()).filter_map(|r| {
         r.ok().map(|e| {
             let data = format!(
