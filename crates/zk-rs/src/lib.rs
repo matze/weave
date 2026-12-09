@@ -2,12 +2,12 @@ mod error;
 mod note;
 mod parse;
 
-pub use error::Error;
-pub use note::Note;
-
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+
+pub use error::Error;
+pub use note::Note;
 
 pub struct Notebook {
     root: PathBuf,
@@ -353,9 +353,11 @@ fn walk_dir(dir: &Path, files: &mut Vec<PathBuf>) -> Result<(), Error> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use std::fs;
+
     use tempfile::TempDir;
+
+    use super::*;
 
     fn setup_notebook() -> TempDir {
         let dir = TempDir::new().unwrap();

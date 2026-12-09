@@ -1,4 +1,4 @@
-use maud::{Markup, html};
+use maud::{Html, html};
 
 use crate::assets::icons;
 use crate::zk::{self, NoteExt};
@@ -23,7 +23,7 @@ fn classify(note: &zk::Note) -> Kind {
 ///
 /// `#pin` notes are grouped at the top, `#archived` at the bottom (greyed out),
 /// regular notes in the middle in modified-date order.
-pub(crate) fn note_list<'a>(notes: impl IntoIterator<Item = &'a zk::Note>) -> Markup {
+pub(crate) fn note_list<'a>(notes: impl IntoIterator<Item = &'a zk::Note>) -> Html {
     let notes: Vec<&zk::Note> = notes.into_iter().collect();
 
     html! {
@@ -39,7 +39,7 @@ pub(crate) fn note_list<'a>(notes: impl IntoIterator<Item = &'a zk::Note>) -> Ma
     }
 }
 
-fn note_row(note: &zk::Note, kind: Kind) -> Markup {
+fn note_row(note: &zk::Note, kind: Kind) -> Html {
     let row_class = match kind {
         Kind::Regular => "note-row",
         Kind::Pinned => "note-row note-row--pinned",

@@ -1,5 +1,5 @@
 use axum::extract::{Path, State};
-use maud::{Markup, html};
+use maud::{Html, html};
 
 use crate::extract::Authenticated;
 use crate::partials::note_nav::{NoteNavData, note_nav};
@@ -10,7 +10,7 @@ pub(crate) async fn note(
     State(notebook): State<Notebook>,
     Authenticated(authenticated): Authenticated,
     Path(stem): Path<String>,
-) -> Markup {
+) -> Html {
     let Some(note) = notebook.lock().unwrap().note(&stem) else {
         return html! {};
     };

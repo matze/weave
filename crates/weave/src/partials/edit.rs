@@ -1,6 +1,6 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use maud::{Markup, html};
+use maud::{Html, html};
 
 use crate::extract::Authenticated;
 use crate::partials::note_nav::{NoteNavData, note_nav};
@@ -8,7 +8,7 @@ use crate::{Notebook, md};
 
 const HX_TRIGGER: axum::http::HeaderName = axum::http::HeaderName::from_static("hx-trigger");
 
-fn edit_form(stem: &str, body: &str) -> Markup {
+fn edit_form(stem: &str, body: &str) -> Html {
     html! {
         article class="note" data-stem=(stem) data-mode="edit" {
             form class="editor" {
@@ -25,7 +25,7 @@ pub(crate) async fn edit(
     State(notebook): State<Notebook>,
     Authenticated(authenticated): Authenticated,
     Path(stem): Path<String>,
-) -> Result<Markup, StatusCode> {
+) -> Result<Html, StatusCode> {
     if !authenticated {
         return Err(StatusCode::FORBIDDEN);
     }
@@ -46,7 +46,7 @@ pub(crate) async fn save(
     Authenticated(authenticated): Authenticated,
     Path(stem): Path<String>,
     axum::extract::Form(Body { body }): axum::extract::Form<Body>,
-) -> Result<([(axum::http::HeaderName, &'static str); 1], Markup), StatusCode> {
+) -> Result<([(axum::http::HeaderName, &'static str); 1], Html), StatusCode> {
     if !authenticated {
         return Err(StatusCode::FORBIDDEN);
     }
@@ -118,7 +118,7 @@ pub(crate) async fn save(
 pub(crate) async fn preview(
     Authenticated(authenticated): Authenticated,
     form: axum::extract::Form<Body>,
-) -> Result<Markup, StatusCode> {
+) -> Result<Html, StatusCode> {
     if !authenticated {
         return Err(StatusCode::FORBIDDEN);
     }

@@ -5,10 +5,10 @@ use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::LazyLock;
 
-use maud::{Markup, PreEscaped, html};
+use maud::{Html, html};
 use merman::model::runtime::RuntimePolicy;
 use merman::render::{RenderOutput, RenderRequest, Renderer, SvgRequest};
-use merman::{MermaidEngine, OperationControl, SourcePresentationConfig};
+use merman::{MermaidConfig, OperationControl};
 use parking_lot::Mutex;
 use pulldown_cmark::{BlockQuoteKind, CodeBlockKind, Event, Options, Parser, Tag as CmarkTag};
 use ratex_layout::layout_options::LayoutOptions;
@@ -299,7 +299,7 @@ fn build_tree(parser: Parser) -> MdNode {
 }
 
 /// Modify tags and internal links and keep the rest untouched.
-fn text_to_html(text: &str) -> Markup {
+fn text_to_html(text: &str) -> Html {
     let splitter = Splitter::new(text);
 
     html! {
@@ -344,7 +344,7 @@ fn text_to_html(text: &str) -> Markup {
     }
 }
 
-fn render_children(children: &[MdNode]) -> Markup {
+fn render_children(children: &[MdNode]) -> Html {
     html! {
         @for child in children {
             (render_node(child))
@@ -394,7 +394,7 @@ fn has_scheme(url: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
 }
 
-fn render_node(node: &MdNode) -> Markup {
+fn render_node(node: &MdNode) -> Html {
     match node {
         MdNode::Element(tag, children) => match tag {
             MdTag::Root => render_children(children),
@@ -441,7 +441,7 @@ fn render_node(node: &MdNode) -> Markup {
 
                 match highlight_code(&code, lang.as_deref()) {
                     Some(highlighted) => html! {
-                        pre { code { (PreEscaped(highlighted)) } }
+                        pre { code { (Html::from_already_escaped(highlighted)) } }
                     },
                     None => html! {
                         pre { code { (code) } }
@@ -519,8 +519,8 @@ fn render_node(node: &MdNode) -> Markup {
         MdNode::InlineCode(c) => html! { code { (c) } },
         MdNode::InlineMath(src) => render_math(src, false),
         MdNode::DisplayMath(src) => render_math(src, true),
-        MdNode::RawHtml(h) => PreEscaped(h.clone()),
-        MdNode::SoftBreak => PreEscaped("\n".to_owned()),
+        MdNode::RawHtml(h) => Html::from_already_escaped(h.clone()),
+        MdNode::SoftBreak => Html::from_already_escaped_const("\n"),
         MdNode::HardBreak => html! { br; },
         MdNode::Rule => html! { hr; },
         MdNode::TaskListMarker(true) => {
@@ -533,7 +533,7 @@ fn render_node(node: &MdNode) -> Markup {
 }
 
 /// Render a LaTeX expression (`$…$` or `$$…$$`) to a self-contained SVG.
-fn render_math(source: &str, display: bool) -> Markup {
+fn render_math(source: &str, display: bool) -> Html {
     let key = {
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
         source.hash(&mut hasher);
@@ -541,13 +541,19 @@ fn render_math(source: &str, display: bool) -> Markup {
     };
 
     if let Some(cached) = MATH_CACHE.lock().get(&key).cloned() {
-        return cached.map_or_else(|| math_fallback(source, display), PreEscaped);
+        return cached.map_or_else(
+            || math_fallback(source, display),
+            Html::from_already_escaped,
+        );
     }
 
     let rendered = math_html(source, display);
     MATH_CACHE.lock().insert(key, rendered.clone());
 
-    rendered.map_or_else(|| math_fallback(source, display), PreEscaped)
+    rendered.map_or_else(
+        || math_fallback(source, display),
+        Html::from_already_escaped,
+    )
 }
 
 /// Parse and lay out a LaTeX expression into wrapper markup. Returns `None` when the expression
@@ -631,7 +637,7 @@ fn attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
 }
 
 /// Fallback for LaTeX that fails to parse.
-fn math_fallback(source: &str, display: bool) -> Markup {
+fn math_fallback(source: &str, display: bool) -> Html {
     let class = if display {
         "md-math md-math--display md-math--error"
     } else {
@@ -678,7 +684,7 @@ fn highlight_code(source: &str, lang: Option<&str>) -> Option<String> {
 /// Render a `mermaid` fenced block into a light and a dark SVG variant, toggled
 /// by CSS (`.mermaid-light` / `.mermaid-dark`). Returns `None` if either variant
 /// fails to render, so the caller can fall back to showing the source.
-fn render_mermaid(source: &str) -> Option<Markup> {
+fn render_mermaid(source: &str) -> Option<Html> {
     let key = {
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
         source.hash(&mut hasher);
@@ -700,8 +706,8 @@ fn render_mermaid(source: &str) -> Option<Markup> {
 
     Some(html! {
         div class="mermaid" {
-            div class="mermaid-light" { (PreEscaped(light)) }
-            div class="mermaid-dark" { (PreEscaped(dark)) }
+            div class="mermaid-light" { (Html::from_already_escaped(light)) }
+            div class="mermaid-dark" { (Html::from_already_escaped(dark)) }
         }
     })
 }
@@ -764,7 +770,7 @@ impl MermaidTheme {
     /// `.md` body (IBM Plex Sans, 15px) so diagram text is optically the same size
     /// as the prose; merman re-measures boxes for the family, so labels still fit.
     /// Box padding/sizing is trimmed from merman's roomy defaults.
-    fn config(self) -> SourcePresentationConfig {
+    fn config(self) -> MermaidConfig {
         let p = self.palette();
 
         let mut variables = serde_json::Map::new();
@@ -814,7 +820,7 @@ impl MermaidTheme {
         set("fontFamily", "\"IBM Plex Sans\", system-ui, sans-serif");
         set("fontSize", "15px");
 
-        SourcePresentationConfig::from_value(serde_json::json!({
+        MermaidConfig::from_value(serde_json::json!({
             "theme": p.base,
             // Mermaid 12 defaults diagrams to the `neo` look: shadowed, rounded nodes and banded
             // sequence actors. weave's flat surfaces and the sizing below are tuned for the
@@ -834,24 +840,26 @@ impl MermaidTheme {
 fn render_mermaid_svg(source: &str, theme: MermaidTheme, key: u64) -> Option<String> {
     let diagram_id = format!("mermaid-{key:x}-{}", theme.id_suffix());
 
-    let engine = MermaidEngine::new().with_site_config(theme.config());
+    let renderer = Renderer::builder()
+        .with_site_config(theme.config())
+        .build()
+        .ok()?;
     // merman's deterministic default pins the operation clock and local day to the Unix epoch, so
     // date-aware diagrams (a Gantt `today` marker) would render 1970. Prefer the ambient system
     // adapters, matching a browser-rendered diagram, and fall back to the deterministic policy when
     // the host cannot supply them.
-    let engine = match RuntimePolicy::try_native() {
-        Ok(policy) => engine.with_runtime_policy(policy),
+    let renderer = match RuntimePolicy::try_native() {
+        Ok(policy) => renderer.with_runtime_policy(policy),
         Err(err) => {
             tracing::warn!(%err, "mermaid: native runtime unavailable, using deterministic policy");
-            engine
+            renderer
         }
     };
 
     let mut request = SvgRequest::default();
     request.options.diagram_id = Some(diagram_id);
 
-    let output = Renderer::new()
-        .with_presentation_engine(engine)
+    let output = renderer
         .render(RenderRequest::svg(source, OperationControl::new(), request))
         .ok()?;
 
@@ -916,7 +924,7 @@ fn parser_options() -> Options {
         | Options::ENABLE_TASKLISTS
 }
 
-pub fn markdown_to_html(source: &str) -> Markup {
+pub fn markdown_to_html(source: &str) -> Html {
     let parser = Parser::new_ext(source, parser_options());
 
     let tree = build_tree(parser);
@@ -945,7 +953,7 @@ pub fn heading_anchor(text: &str) -> String {
 }
 
 /// Parse markdown once; return rendered HTML and extracted headings together.
-pub fn markdown_to_html_with_headings(source: &str) -> (Markup, Vec<Heading>) {
+pub fn markdown_to_html_with_headings(source: &str) -> (Html, Vec<Heading>) {
     let parser = Parser::new_ext(source, parser_options());
     let tree = build_tree(parser);
     let headings = collect_headings_from_tree(&tree);
@@ -1230,7 +1238,7 @@ mod tests {
         ];
         for src in diagrams {
             let html = markdown_to_html(src).into_string();
-            // Markup is light variant then dark variant; the dark SVG follows the
+            // Html is light variant then dark variant; the dark SVG follows the
             // `mermaid-dark` class.
             let (_, dark) = html
                 .split_once("mermaid-dark")

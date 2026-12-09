@@ -1,6 +1,6 @@
 use axum::extract::State;
 use axum::response::{IntoResponse, Redirect, Response};
-use maud::{DOCTYPE, Markup, html};
+use maud::{DOCTYPE, Html, html};
 
 use crate::extract::LoginDisabled;
 use crate::partials;
@@ -29,7 +29,7 @@ pub(crate) async fn login(State(LoginDisabled(login_disabled)): State<LoginDisab
     .into_response()
 }
 
-pub(crate) fn login_failed() -> Markup {
+pub(crate) fn login_failed() -> Html {
     html! {
         (DOCTYPE)
         html lang="en" {

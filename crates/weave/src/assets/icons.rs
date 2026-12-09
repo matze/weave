@@ -1,8 +1,8 @@
-use maud::{Markup, html};
+use maud::{Html, html};
 
 // Lucide-style stroke icons. 24x24 viewBox, currentColor stroke, 14px display.
 
-fn icon(d_paths: &[&str]) -> Markup {
+fn icon(d_paths: &[&str]) -> Html {
     html! {
         svg class="icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
             viewBox="0 0 24 24" fill="none"
@@ -13,7 +13,7 @@ fn icon(d_paths: &[&str]) -> Markup {
     }
 }
 
-pub(crate) fn sign_in() -> Markup {
+pub(crate) fn sign_in() -> Html {
     icon(&[
         "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4",
         "M10 17l5-5-5-5",
@@ -21,7 +21,7 @@ pub(crate) fn sign_in() -> Markup {
     ])
 }
 
-pub(crate) fn sign_out() -> Markup {
+pub(crate) fn sign_out() -> Html {
     icon(&[
         "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4",
         "M16 17l5-5-5-5",
@@ -29,26 +29,26 @@ pub(crate) fn sign_out() -> Markup {
     ])
 }
 
-pub(crate) fn pencil() -> Markup {
+pub(crate) fn pencil() -> Html {
     icon(&["M17 3a2.828 2.828 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"])
 }
 
-pub(crate) fn eye() -> Markup {
+pub(crate) fn eye() -> Html {
     icon(&[
         "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z",
         "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
     ])
 }
 
-pub(crate) fn search() -> Markup {
+pub(crate) fn search() -> Html {
     icon(&["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "M21 21l-4.35-4.35"])
 }
 
-pub(crate) fn x() -> Markup {
+pub(crate) fn x() -> Html {
     icon(&["M18 6 6 18", "M6 6l12 12"])
 }
 
-pub(crate) fn pin() -> Markup {
+pub(crate) fn pin() -> Html {
     html! {
         svg class="icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
             viewBox="0 0 24 24" fill="currentColor" {
@@ -57,10 +57,10 @@ pub(crate) fn pin() -> Markup {
     }
 }
 
-pub(crate) fn plus() -> Markup {
+pub(crate) fn plus() -> Html {
     icon(&["M12 5v14", "M5 12h14"])
 }
 
-pub(crate) fn moon() -> Markup {
+pub(crate) fn moon() -> Html {
     icon(&["M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"])
 }

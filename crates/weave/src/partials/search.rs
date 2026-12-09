@@ -1,6 +1,6 @@
 use axum::Form;
 use axum::extract::State;
-use maud::Markup;
+use maud::Html;
 use serde::Deserialize;
 
 use crate::extract::Authenticated;
@@ -17,7 +17,7 @@ pub(crate) async fn search(
     State(notebook): State<Notebook>,
     Authenticated(authenticated): Authenticated,
     Form(search): Form<Search>,
-) -> Markup {
+) -> Html {
     let query = search.query.trim();
     let notebook = notebook.lock().unwrap();
     let tag_filter = (!authenticated).then_some("public");

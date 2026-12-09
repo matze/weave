@@ -3,7 +3,6 @@
 use std::path::{Path, PathBuf};
 
 use pulldown_cmark::{Event, Parser, TagEnd};
-
 pub use zk_rs::Note;
 
 #[derive(thiserror::Error, Debug)]

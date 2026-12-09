@@ -1,4 +1,4 @@
-use maud::{DOCTYPE, Markup, html};
+use maud::{DOCTYPE, Html, html};
 
 use crate::partials;
 use crate::{Notebook, assets};
@@ -15,11 +15,12 @@ pub(crate) fn layout(
     authenticated: bool,
     login_disabled: bool,
     notebook: Notebook,
-    content: Markup,
+    content: Html,
     show_note: bool,
-) -> Markup {
+) -> Html {
     let notebook = notebook.lock().unwrap();
     let notes = notebook.all_notes((!authenticated).then_some("public"));
+    let content = content.into_string();
 
     html! {
         (DOCTYPE)
@@ -96,10 +97,10 @@ pub(crate) fn layout(
                     }
 
                     main class="main" id="note-content" {
-                        @if content.0.is_empty() {
+                        @if content.is_empty() {
                             (welcome(authenticated))
                         } @else {
-                            (content)
+                            (Html::from_already_escaped(content))
                         }
                     }
                 }
@@ -113,7 +114,7 @@ pub(crate) fn layout(
     }
 }
 
-fn welcome(authenticated: bool) -> Markup {
+fn welcome(authenticated: bool) -> Html {
     html! {
         div class="welcome" {
             p class="welcome-tip" {

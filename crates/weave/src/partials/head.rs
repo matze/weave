@@ -1,7 +1,7 @@
-use maud::{Markup, PreEscaped, html};
+use maud::{Html, html};
 
 /// Render the `<head>` element with meta tags, fonts, styles, and pre-paint theme script.
-pub(crate) fn head() -> Markup {
+pub(crate) fn head() -> Html {
     html! {
         head {
             meta charset="utf-8";
@@ -15,7 +15,7 @@ pub(crate) fn head() -> Markup {
             link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg";
             title { "weave" }
             script {
-                (PreEscaped(
+                (Html::from_already_escaped_const(
                     "(function(){try{var t=localStorage.getItem('theme');\
                     if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}\
                     catch(e){}})();"

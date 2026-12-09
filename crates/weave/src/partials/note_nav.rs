@@ -1,4 +1,4 @@
-use maud::{Markup, html};
+use maud::{Html, html};
 
 use crate::md::Heading;
 use crate::zk::Note;
@@ -19,7 +19,7 @@ impl NoteNavData {
     }
 }
 
-pub(crate) fn note_nav(data: &NoteNavData) -> Markup {
+pub(crate) fn note_nav(data: &NoteNavData) -> Html {
     if data.is_empty() {
         return html! {};
     }
@@ -90,7 +90,7 @@ pub(crate) fn note_nav(data: &NoteNavData) -> Markup {
     }
 }
 
-fn toc_item(h: &Heading, min_level: u8) -> Markup {
+fn toc_item(h: &Heading, min_level: u8) -> Html {
     let depth = h.level.saturating_sub(min_level);
     html! {
         li data-depth=(depth) {
