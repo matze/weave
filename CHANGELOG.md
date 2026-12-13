@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.0]
+
 ### Added
 
 - Optional MCP endpoint at `/mcp`, enabled by setting `WEAVE_MCP_TOKEN`. It
