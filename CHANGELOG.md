@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Optional MCP endpoint at `/mcp`, enabled by setting `WEAVE_MCP_TOKEN`. It
+  exposes note search, listing, reading, link lookup, creation, and updates to
+  MCP clients, authenticated with a bearer token.
+
 ## [0.5.0]
 
 ### Added

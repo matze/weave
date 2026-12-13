@@ -1,6 +1,7 @@
 mod assets;
 mod extract;
 mod jwt;
+mod mcp;
 mod md;
 mod pages;
 mod partials;
@@ -318,6 +319,24 @@ async fn main() -> Result<()> {
         let url_path = format!("/{}", url_path.display());
         app = app.nest_service(&url_path, ServeDir::new(fs_path));
     }
+
+    let mcp_token = mcp::token_from_env();
+    if mcp_token.is_some() {
+        if !host.is_loopback() {
+            tracing::warn!(
+                "MCP enabled while listening on {host}; terminate TLS in front of this endpoint"
+            );
+        }
+        tracing::info!("MCP enabled at /mcp");
+    } else {
+        tracing::info!("MCP disabled; set WEAVE_MCP_TOKEN to enable it");
+    }
+    app = mcp::mount(
+        app,
+        notebook.clone(),
+        mcp_token,
+        mcp::allowed_hosts_from_env(),
+    );
 
     let app = app.layer(
         ServiceBuilder::new()

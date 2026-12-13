@@ -23,7 +23,11 @@ pub struct Notebook {
 
 impl Notebook {
     pub fn load() -> Result<Self, Error> {
-        let path = PathBuf::from(std::env::var("ZK_NOTEBOOK_DIR")?);
+        Self::open(PathBuf::from(std::env::var("ZK_NOTEBOOK_DIR")?))
+    }
+
+    /// Load the notebook at `path`.
+    pub(crate) fn open(path: PathBuf) -> Result<Self, Error> {
         let inner = zk_rs::Notebook::load(&path)?;
         Ok(Self { path, inner })
     }
@@ -78,6 +82,13 @@ impl Notebook {
     /// Search notes by title, tag, and body, ranked by priority (title > tag > body).
     pub fn search(&self, query: &str, with_tag: Option<&str>) -> Vec<&Note> {
         self.inner.search(query, with_tag).collect()
+    }
+
+    /// Return all unique tags, sorted alphabetically.
+    pub fn all_tags(&self) -> Vec<String> {
+        let mut tags: Vec<String> = self.inner.all_tags().map(str::to_owned).collect();
+        tags.sort();
+        tags
     }
 
     /// Return notes that wiki-link to `stem`.

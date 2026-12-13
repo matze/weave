@@ -55,6 +55,45 @@ reach the port can edit your notes.
 ZK_NOTEBOOK_DIR="$(pwd)/notebook" WEAVE_ATTACHMENTS="media" cargo run --release
 ```
 
+## MCP interface
+
+Weave can expose the notebook over the
+[Model Context Protocol](https://modelcontextprotocol.io/) at `/mcp`. The
+endpoint is disabled unless `WEAVE_MCP_TOKEN` is set to a non-empty secret:
+
+```bash
+WEAVE_MCP_TOKEN="$(openssl rand -hex 32)" \
+ZK_NOTEBOOK_DIR="$(pwd)/notebook" WEAVE_ATTACHMENTS="media" \
+cargo run --release
+```
+
+Every MCP request must send `Authorization: Bearer <token>`. The token grants
+full read and write access to the notebook, so treat it like the owner
+password. Use a high-entropy value, keep it out of logs, and terminate TLS in
+front of Weave before exposing the endpoint beyond loopback.
+
+The server provides `search_notes`, `list_notes`, `get_note`, `list_tags`,
+`get_links`, `create_note`, and `update_note` tools. A typical client entry
+looks like:
+
+```json
+{
+  "mcpServers": {
+    "weave": {
+      "type": "http",
+      "url": "https://weave.example.com/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+The Streamable HTTP transport validates the `Host` header against loopback by
+default. When Weave is reached through another hostname or address, list it in
+`WEAVE_MCP_ALLOWED_HOSTS` (comma-separated, e.g.
+`weave.example.com,192.168.1.5:8000`). A missing host entry returns a 403 even
+with a valid token.
+
 ## Run as a container
 
 Pre-built images for `x86_64` and `aarch64` are published to
@@ -98,6 +137,8 @@ is published as `<nearest tag>-<commit>[-dirty]` and leaves `latest` alone.
 | `WEAVE_PORT` | Port the server listens on | `8000` |
 | `WEAVE_HOST` | IP address the server listens on | `127.0.0.1` |
 | `WEAVE_ATTACHMENTS` | Subdirectory inside `ZK_NOTEBOOK_DIR` serving static files under the same URL path (e.g. `media`) | (disabled) |
+| `WEAVE_MCP_TOKEN` | Bearer token for the MCP endpoint at `/mcp`; unset or empty disables MCP | (empty, MCP disabled) |
+| `WEAVE_MCP_ALLOWED_HOSTS` | Extra comma-separated `Host` values accepted by the MCP transport beyond loopback | (loopback only) |
 
 ## License
 
