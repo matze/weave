@@ -1590,7 +1590,8 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 [[package]]
 name = "maud"
 version = "0.28.0"
-source = "git+https://github.com/lambda-fairy/maud#f2781f773c79351022071aa9a80429bb4e36505a"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1129c3b3978ae78a5973e5d3c44ac8d5cbbfd97b5a4c837b68308ce2eeab0e6e"
 dependencies = [
  "axum-core",
  "http",
@@ -1601,7 +1602,8 @@ dependencies = [
 [[package]]
 name = "maud_macros"
 version = "0.28.0"
-source = "git+https://github.com/lambda-fairy/maud#f2781f773c79351022071aa9a80429bb4e36505a"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d48f330f2c75758717d4027033ad8f233da16c60a4c487f6aa48e87c3202f63a"
 dependencies = [
  "proc-macro2",
  "proc-macro2-diagnostics",
